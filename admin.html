@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000305">
+<title>GT8 Oracle Pro — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{background:#000305;font-family:'Exo 2',sans-serif;color:#c8cfe0;min-height:100%;overflow-x:hidden;}
+button,input,select,textarea{font-family:inherit;}
+button{cursor:pointer;border:none;background:none;outline:none;}
+input,select,textarea{outline:none;}
+
+/* ══ BG ══ */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-grid{position:absolute;inset:0;background:linear-gradient(rgba(200,207,224,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(200,207,224,.02) 1px,transparent 1px);background-size:44px 44px;animation:gridMove 28s linear infinite;}
+@keyframes gridMove{from{background-position:0 0}to{background-position:44px 44px}}
+.bg-orbs{position:absolute;inset:0;}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(90px);animation:orbFloat ease-in-out infinite;}
+.orb1{width:50vw;height:50vw;top:-15%;left:-15%;background:radial-gradient(circle,rgba(136,0,221,.04),transparent 70%);animation-duration:20s;}
+.orb2{width:45vw;height:45vw;bottom:-10%;right:-10%;background:radial-gradient(circle,rgba(212,160,23,.04),transparent 70%);animation-duration:24s;animation-delay:-9s;}
+.orb3{width:35vw;height:35vw;top:40%;left:55%;background:radial-gradient(circle,rgba(0,200,120,.03),transparent 70%);animation-duration:17s;animation-delay:-5s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0)}33%{transform:translate(2%,2%)}66%{transform:translate(-1%,2%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ══ LOGIN SCREEN ══ */
+#loginScreen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000305;}
+#loginScreen.hidden{display:none;}
+.ls-card{width:100%;max-width:400px;background:linear-gradient(145deg,rgba(12,16,28,.98),rgba(6,8,18,.99));border:1px solid rgba(136,0,221,.2);border-radius:24px;padding:36px 28px;position:relative;overflow:hidden;animation:fadeUp .7s ease both;}
+.ls-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(136,0,221,.6),rgba(212,160,23,.4),transparent);}
+.ls-emblem{position:relative;width:72px;height:72px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;}
+.ls-ring-a{position:absolute;inset:0;border-radius:50%;border:1.5px solid transparent;background:linear-gradient(#000305,#000305) padding-box,linear-gradient(135deg,#cc44ff,#330055,#8800dd) border-box;animation:spin 3s linear infinite;}
+.ls-ring-b{position:absolute;inset:9px;border-radius:50%;border:1px solid transparent;background:linear-gradient(#000305,#000305) padding-box,linear-gradient(225deg,#ffee00,#554400,#ccbb00) border-box;animation:spin 2s linear infinite reverse;}
+.ls-core{position:absolute;inset:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.55rem;font-weight:700;color:#cc44ff;text-shadow:0 0 8px rgba(204,68,255,.5);}
+.ls-title{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;letter-spacing:4px;text-align:center;background:linear-gradient(135deg,#330055,#8800dd,#cc44ff,#8800dd,#330055);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300%;animation:pShift 4s ease-in-out infinite;margin-bottom:4px;}
+@keyframes pShift{0%,100%{background-position:0%}50%{background-position:100%}}
+.ls-sub{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:4px;text-align:center;margin-bottom:24px;}
+.ls-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(136,0,221,.3),rgba(212,160,23,.2),transparent);margin-bottom:22px;}
+.ls-lbl{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#9aa3b8;letter-spacing:3px;display:block;margin-bottom:7px;}
+.ls-input-wrap{position:relative;margin-bottom:12px;}
+.ls-input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:13px 44px 13px 14px;font-family:'Share Tech Mono',monospace;font-size:.88rem;color:#e8edf8;transition:all .3s;}
+.ls-input:focus{border-color:rgba(136,0,221,.4);background:rgba(136,0,221,.04);box-shadow:0 0 20px rgba(136,0,221,.08);}
+.ls-input.err{border-color:rgba(255,34,85,.4);animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.ls-toggle-pw{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#5a6070;font-size:.75rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s;}
+.ls-toggle-pw:hover{color:#9aa3b8;}
+.ls-login-btn{width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,#330055,#8800dd,#cc44ff,#8800dd,#330055);background-size:200%;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:4px;color:#fff;transition:all .35s;position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(136,0,221,.3);margin-bottom:14px;}
+.ls-login-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 60%);pointer-events:none;}
+.ls-login-btn:hover{background-position:100%;box-shadow:0 6px 32px rgba(136,0,221,.45);}
+.ls-login-btn.loading::after{content:'';position:absolute;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;top:50%;left:50%;transform:translate(-50%,-50%);}
+.ls-login-btn.loading .ls-btn-txt{opacity:0;}
+.ls-err-msg{font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#ff2255;letter-spacing:2px;text-align:center;min-height:20px;opacity:0;transition:opacity .3s;}
+.ls-err-msg.show{opacity:1;}
+.ls-back{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#3a4050;letter-spacing:2px;width:100%;text-align:center;margin-top:10px;transition:color .2s;}
+.ls-back:hover{color:#9aa3b8;}
+
+/* ══ ADMIN WRAPPER ══ */
+#adminWrap{position:relative;z-index:1;min-height:100vh;display:none;flex-direction:column;}
+#adminWrap.visible{display:flex;}
+
+/* ══ TOP NAV ══ */
+.admin-nav{position:sticky;top:0;z-index:800;background:rgba(0,3,5,.94);backdrop-filter:blur(24px);border-bottom:1px solid rgba(136,0,221,.12);padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;}
+.nav-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-hex{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#330055,#8800dd,#cc44ff);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;color:#fff;box-shadow:0 0 14px rgba(136,0,221,.35);}
+.nav-title{font-family:'Orbitron',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:3px;background:linear-gradient(135deg,#8800dd,#cc44ff,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-badge{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#8800dd;background:rgba(136,0,221,.1);border:1px solid rgba(136,0,221,.2);border-radius:100px;padding:2px 8px;letter-spacing:1px;}
+.nav-tabs{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#5a6070;letter-spacing:2px;cursor:pointer;transition:all .2s;white-space:nowrap;border:1px solid transparent;}
+.nav-tab:hover{color:#9aa3b8;background:rgba(255,255,255,.04);}
+.nav-tab.active{color:#cc44ff;background:rgba(136,0,221,.1);border-color:rgba(136,0,221,.2);}
+.nav-tab i{font-size:.55rem;}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nav-admin-name{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#5a6070;letter-spacing:1px;display:none;}
+@media(min-width:600px){.nav-admin-name{display:block;}}
+.nav-logout-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;transition:all .2s;}
+.nav-logout-btn:hover{border-color:rgba(255,34,85,.3);color:#ff2255;}
+
+/* ══ PAGE CONTENT ══ */
+.page-content{flex:1;padding:20px;max-width:1200px;margin:0 auto;width:100%;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;animation:fadeUp .35s ease both;}
+
+/* ══ SECTION TITLE ══ */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;letter-spacing:3px;color:#e8edf8;}
+.sec-sub{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:2px;margin-top:4px;}
+
+/* ══ STAT CARDS ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(4,1fr);}}
+.stat-card{background:linear-gradient(145deg,rgba(12,16,28,.96),rgba(8,10,20,.97));border-radius:16px;padding:18px 16px;position:relative;overflow:hidden;transition:transform .2s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--c-top,linear-gradient(90deg,transparent,rgba(136,0,221,.5),transparent));}
+.stat-card::after{content:'';position:absolute;inset:0;border-radius:16px;border:1px solid var(--c-border,rgba(136,0,221,.15));}
+.sc-icon{width:38px;height:38px;border-radius:10px;background:var(--c-icon-bg,rgba(136,0,221,.12));display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--c-icon,#cc44ff);margin-bottom:12px;}
+.sc-val{font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:900;color:#e8edf8;margin-bottom:4px;line-height:1;}
+.sc-lbl{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:2px;}
+.sc-delta{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:var(--c-icon,#cc44ff);margin-top:6px;}
+/* Card color variants */
+.sc-purple{--c-top:linear-gradient(90deg,transparent,rgba(136,0,221,.5),transparent);--c-border:rgba(136,0,221,.15);--c-icon-bg:rgba(136,0,221,.12);--c-icon:#cc44ff;}
+.sc-gold{--c-top:linear-gradient(90deg,transparent,rgba(212,160,23,.5),transparent);--c-border:rgba(212,160,23,.15);--c-icon-bg:rgba(212,160,23,.1);--c-icon:#ffee00;}
+.sc-green{--c-top:linear-gradient(90deg,transparent,rgba(0,200,120,.5),transparent);--c-border:rgba(0,200,120,.15);--c-icon-bg:rgba(0,200,120,.1);--c-icon:#00ff9f;}
+.sc-red{--c-top:linear-gradient(90deg,transparent,rgba(255,34,85,.5),transparent);--c-border:rgba(255,34,85,.15);--c-icon-bg:rgba(255,34,85,.1);--c-icon:#ff2255;}
+.sc-blue{--c-top:linear-gradient(90deg,transparent,rgba(24,120,224,.5),transparent);--c-border:rgba(24,120,224,.15);--c-icon-bg:rgba(24,120,224,.1);--c-icon:#7ac8ff;}
+
+/* ══ ACTION BUTTONS ══ */
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:linear-gradient(135deg,#330055,#8800dd,#cc44ff);border-radius:10px;font-family:'Share Tech Mono',monospace;font-size:.44rem;color:#fff;letter-spacing:2px;cursor:pointer;transition:all .25s;box-shadow:0 4px 16px rgba(136,0,221,.25);}
+.btn-primary:hover{box-shadow:0 4px 24px rgba(136,0,221,.4);transform:translateY(-1px);}
+.btn-primary:active{transform:scale(.97);}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Share Tech Mono',monospace;font-size:.44rem;color:#9aa3b8;letter-spacing:2px;cursor:pointer;transition:all .25s;}
+.btn-secondary:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);}
+.btn-danger{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:rgba(255,34,85,.08);border:1px solid rgba(255,34,85,.18);border-radius:8px;font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#ff2255;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.btn-danger:hover{background:rgba(255,34,85,.15);border-color:rgba(255,34,85,.3);}
+.btn-sm{padding:6px 11px;font-size:.38rem;}
+.btn-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;transition:all .2s;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#9aa3b8;}
+.btn-icon:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#e8edf8;}
+.btn-icon.enable{border-color:rgba(0,200,120,.2);color:#00cc77;}
+.btn-icon.enable:hover{background:rgba(0,200,120,.1);border-color:rgba(0,200,120,.35);}
+.btn-icon.disable{border-color:rgba(255,204,0,.2);color:#ffcc00;}
+.btn-icon.disable:hover{background:rgba(255,204,0,.1);border-color:rgba(255,204,0,.35);}
+.btn-icon.del{border-color:rgba(255,34,85,.2);color:#ff2255;}
+.btn-icon.del:hover{background:rgba(255,34,85,.1);border-color:rgba(255,34,85,.35);}
+.btn-icon.copy{border-color:rgba(24,120,224,.2);color:#7ac8ff;}
+.btn-icon.copy:hover{background:rgba(24,120,224,.1);border-color:rgba(24,120,224,.35);}
+.btn-icon.extend{border-color:rgba(212,160,23,.2);color:#ffee00;}
+.btn-icon.extend:hover{background:rgba(212,160,23,.1);border-color:rgba(212,160,23,.35);}
+
+/* ══ KEYS TABLE ══ */
+.table-wrap{background:linear-gradient(145deg,rgba(10,12,22,.97),rgba(6,8,16,.98));border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;}
+.table-header{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.th-title{font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#9aa3b8;letter-spacing:3px;}
+.th-count{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;background:rgba(255,255,255,.04);padding:3px 8px;border-radius:100px;}
+.search-input{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 12px 8px 32px;font-family:'Share Tech Mono',monospace;font-size:.44rem;color:#e8edf8;width:200px;transition:all .25s;}
+.search-input:focus{border-color:rgba(136,0,221,.3);background:rgba(136,0,221,.04);}
+.search-wrap{position:relative;}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#5a6070;font-size:.55rem;pointer-events:none;}
+.keys-table{width:100%;border-collapse:collapse;}
+.keys-table thead tr{background:rgba(255,255,255,.03);}
+.keys-table thead th{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:2px;padding:10px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;}
+.keys-table tbody tr{border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s;}
+.keys-table tbody tr:hover{background:rgba(255,255,255,.02);}
+.keys-table tbody tr:last-child{border-bottom:none;}
+.keys-table td{padding:12px 16px;vertical-align:middle;}
+.key-cell{display:flex;align-items:center;gap:8px;}
+.key-text{font-family:'Share Tech Mono',monospace;font-size:.52rem;color:#e8edf8;letter-spacing:1px;}
+.key-masked{color:#5a6070;cursor:pointer;}
+.key-label{font-family:'Exo 2',sans-serif;font-size:.62rem;color:#9aa3b8;}
+.key-label.no-label{color:#3a4050;font-style:italic;}
+/* Status badges */
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-family:'Share Tech Mono',monospace;font-size:.38rem;letter-spacing:1px;white-space:nowrap;}
+.sb-active{background:rgba(0,200,120,.1);border:1px solid rgba(0,200,120,.25);color:#00ff9f;}
+.sb-expired{background:rgba(255,204,0,.08);border:1px solid rgba(255,204,0,.2);color:#ffcc00;}
+.sb-disabled{background:rgba(255,34,85,.08);border:1px solid rgba(255,34,85,.18);color:#ff2255;}
+.sb-lifetime{background:rgba(136,0,221,.1);border:1px solid rgba(136,0,221,.22);color:#cc44ff;}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.duration-text{font-family:'Share Tech Mono',monospace;font-size:.44rem;color:#9aa3b8;}
+.date-text{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#5a6070;}
+.usage-text{font-family:'Orbitron',monospace;font-size:.72rem;color:#9aa3b8;}
+.actions-cell{display:flex;align-items:center;gap:6px;}
+/* Empty state */
+.empty-state{padding:60px 20px;text-align:center;}
+.empty-icon{font-size:2.5rem;color:#1a2030;margin-bottom:14px;}
+.empty-title{font-family:'Orbitron',sans-serif;font-size:.85rem;color:#3a4050;letter-spacing:3px;margin-bottom:8px;}
+.empty-sub{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#1a2030;letter-spacing:2px;}
+
+/* ══ RECENT ACTIVITY ══ */
+.activity-list{display:flex;flex-direction:column;gap:8px;}
+.activity-item{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:all .2s;animation:fadeUp .3s ease both;}
+.activity-item:hover{background:rgba(255,255,255,.04);}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ai-dot-activate{background:#00ff9f;box-shadow:0 0 6px #00cc77;}
+.ai-dot-create{background:#cc44ff;box-shadow:0 0 6px #8800dd;}
+.ai-dot-expire{background:#ffcc00;box-shadow:0 0 6px #cc9900;}
+.ai-dot-disable{background:#ff2255;box-shadow:0 0 6px #cc0033;}
+.ai-content{flex:1;}
+.ai-title{font-family:'Exo 2',sans-serif;font-size:.68rem;color:#c8cfe0;margin-bottom:2px;}
+.ai-meta{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;}
+.ai-time{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#3a4050;letter-spacing:1px;flex-shrink:0;}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .3s;}
+@media(min-width:600px){.modal-overlay{align-items:center;padding:20px;}}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-card{background:linear-gradient(145deg,rgba(12,16,28,.99),rgba(6,8,18,.99));border:1px solid rgba(136,0,221,.2);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-height:92vh;overflow-y:auto;scrollbar-width:none;position:relative;animation:modalSlideUp .35s cubic-bezier(.34,1.2,.64,1) both;}
+.modal-card::-webkit-scrollbar{display:none;}
+@media(min-width:600px){.modal-card{border-radius:24px;max-width:520px;animation:fadeUp .3s ease both;}}
+@keyframes modalSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(136,0,221,.6),rgba(212,160,23,.3),transparent);}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:3px;color:#e8edf8;}
+.modal-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#9aa3b8;font-size:.7rem;cursor:pointer;transition:all .2s;}
+.modal-close:hover{background:rgba(255,34,85,.12);border-color:rgba(255,34,85,.3);color:#ff2255;}
+.form-group{margin-bottom:16px;}
+.form-label{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#9aa3b8;letter-spacing:3px;display:block;margin-bottom:7px;}
+.form-input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:.9rem;color:#e8edf8;transition:all .3s;}
+.form-input:focus{border-color:rgba(136,0,221,.4);background:rgba(136,0,221,.04);box-shadow:0 0 16px rgba(136,0,221,.06);}
+.form-select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:.82rem;color:#e8edf8;transition:all .3s;appearance:none;cursor:pointer;}
+.form-select:focus{border-color:rgba(136,0,221,.4);background:rgba(136,0,221,.04);}
+.form-select option{background:#0a0f1e;color:#e8edf8;}
+.form-textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:.8rem;color:#e8edf8;transition:all .3s;resize:vertical;min-height:80px;}
+.form-textarea:focus{border-color:rgba(136,0,221,.4);}
+.form-hint{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:1px;margin-top:5px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);margin:16px 0;}
+/* Duration grid */
+.duration-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px;}
+.dur-btn{padding:10px 8px;border-radius:10px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);transition:all .2s;}
+.dur-btn:hover{background:rgba(136,0,221,.08);border-color:rgba(136,0,221,.2);}
+.dur-btn.selected{background:rgba(136,0,221,.14);border-color:rgba(136,0,221,.4);box-shadow:0 0 16px rgba(136,0,221,.12);}
+.dur-btn.lifetime.selected{background:rgba(212,160,23,.14);border-color:rgba(212,160,23,.4);}
+.dur-val{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;color:#e8edf8;display:block;margin-bottom:2px;}
+.dur-label{font-family:'Share Tech Mono',monospace;font-size:.33rem;color:#5a6070;letter-spacing:1px;}
+.dur-btn.selected .dur-val{color:#cc44ff;}
+.dur-btn.lifetime.selected .dur-val{color:#ffee00;}
+/* Key preview */
+.key-preview-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.kp-label{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:3px;margin-bottom:8px;}
+.kp-key{font-family:'Share Tech Mono',monospace;font-size:1.15rem;color:#e8edf8;letter-spacing:3px;margin-bottom:8px;}
+.kp-expiry{font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#9aa3b8;letter-spacing:1px;}
+/* Success key display */
+.created-key-display{background:rgba(0,200,120,.06);border:1px solid rgba(0,200,120,.22);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;}
+.ckd-label{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#00cc77;letter-spacing:3px;margin-bottom:10px;}
+.ckd-key{font-family:'Share Tech Mono',monospace;font-size:1.1rem;color:#00ff9f;letter-spacing:3px;margin-bottom:12px;word-break:break-all;}
+.ckd-sub{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;}
+
+/* ══ SESSIONS TABLE ══ */
+.session-item{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:flex-start;gap:14px;transition:all .2s;}
+.session-item:hover{background:rgba(255,255,255,.04);}
+.si-status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.si-active{background:#00ff9f;box-shadow:0 0 8px #00cc77;animation:siBlink 1.5s ease-in-out infinite;}
+.si-expired{background:#5a6070;}
+@keyframes siBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.si-content{flex:1;min-width:0;}
+.si-key{font-family:'Share Tech Mono',monospace;font-size:.55rem;color:#e8edf8;letter-spacing:1px;margin-bottom:4px;}
+.si-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px;}
+.si-meta-item{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;display:flex;align-items:center;gap:4px;}
+.si-meta-item i{font-size:.45rem;color:#3a4050;}
+.si-timer{font-family:'Share Tech Mono',monospace;font-size:.44rem;letter-spacing:1px;flex-shrink:0;}
+
+/* ══ SETTINGS FORM ══ */
+.settings-card{background:linear-gradient(145deg,rgba(10,12,22,.97),rgba(6,8,16,.98));border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:20px;margin-bottom:16px;}
+.settings-card-title{font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#9aa3b8;letter-spacing:3px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.05);}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.settings-row:last-child{border-bottom:none;}
+.sr-label{font-family:'Exo 2',sans-serif;font-size:.72rem;color:#c8cfe0;}
+.sr-sub{font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:1px;margin-top:2px;}
+.sr-control{flex-shrink:0;}
+.toggle{position:relative;display:inline-block;width:44px;height:24px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.08);border-radius:100px;transition:.3s;border:1px solid rgba(255,255,255,.1);}
+.toggle-slider::before{content:'';position:absolute;height:18px;width:18px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle input:checked+.toggle-slider{background:linear-gradient(135deg,#330055,#8800dd);border-color:#8800dd;}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px);}
+
+/* ══ TOAST ══ */
+#adminToast{position:fixed;bottom:24px;right:24px;z-index:9999;background:rgba(6,8,18,.96);border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;backdrop-filter:blur(20px);max-width:300px;}
+#adminToast.show{opacity:1;transform:translateY(0);}
+#adminToast.toast-ok{border:1px solid rgba(0,200,120,.3);}
+#adminToast.toast-err{border:1px solid rgba(255,34,85,.3);}
+#adminToast.toast-info{border:1px solid rgba(136,0,221,.3);}
+.at-icon{font-size:.8rem;}
+.toast-ok .at-icon{color:#00ff9f;}
+.toast-err .at-icon{color:#ff2255;}
+.toast-info .at-icon{color:#cc44ff;}
+.at-text{font-family:'Share Tech Mono',monospace;font-size:.42rem;letter-spacing:1px;color:#c8cfe0;}
+
+/* ══ CONFIRM DIALOG ══ */
+.confirm-overlay{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;}
+.confirm-overlay.open{opacity:1;pointer-events:all;}
+.confirm-card{background:linear-gradient(145deg,rgba(12,16,28,.99),rgba(6,8,18,.99));border:1px solid rgba(255,34,85,.25);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;animation:fadeUp .25s ease both;}
+.confirm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,34,85,.6),transparent);border-radius:20px 20px 0 0;}
+.confirm-icon{font-size:2rem;color:#ff2255;text-align:center;margin-bottom:14px;}
+.confirm-title{font-family:'Orbitron',sans-serif;font-size:.9rem;letter-spacing:3px;color:#e8edf8;text-align:center;margin-bottom:8px;}
+.confirm-msg{font-family:'Exo 2',sans-serif;font-size:.7rem;color:#9aa3b8;text-align:center;margin-bottom:22px;line-height:1.5;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-btns .btn-danger{flex:1;justify-content:center;padding:12px;}
+.confirm-btns .btn-secondary{flex:1;justify-content:center;padding:12px;}
+
+/* ══ EXTEND MODAL ══ */
+.extend-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.ext-btn{padding:10px 6px;border-radius:9px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);transition:all .2s;}
+.ext-btn:hover{background:rgba(212,160,23,.08);border-color:rgba(212,160,23,.22);}
+.ext-btn.selected{background:rgba(212,160,23,.14);border-color:rgba(212,160,23,.4);}
+.ext-val{font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;color:#e8edf8;display:block;margin-bottom:1px;}
+.ext-lbl{font-family:'Share Tech Mono',monospace;font-size:.3rem;color:#5a6070;letter-spacing:1px;}
+.ext-btn.selected .ext-val{color:#ffee00;}
+
+/* ══ RESPONSIVE TWEAKS ══ */
+@media(max-width:640px){
+  .nav-tabs .nav-tab span{display:none;}
+  .nav-tabs .nav-tab{padding:8px 12px;}
+  .keys-table{font-size:.8rem;}
+  .keys-table td{padding:10px 10px;}
+  .keys-table .hide-mobile{display:none;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orbs"><div class="bg-orb orb1"></div><div class="bg-orb orb2"></div><div class="bg-orb orb3"></div></div>
+</div>
+
+<!-- ══════════════ ADMIN LOGIN SCREEN ══════════════ -->
+<div id="loginScreen">
+  <div class="ls-card">
+    <div class="ls-emblem">
+      <div class="ls-ring-a"></div><div class="ls-ring-b"></div>
+      <div class="ls-core">ADM</div>
+    </div>
+    <div class="ls-title">ADMIN PORTAL</div>
+    <div class="ls-sub">GT8 Oracle v16 · Secure Admin Access</div>
+    <div class="ls-divider"></div>
+
+    <label class="ls-lbl" for="adminUser"><i class="fas fa-user" style="color:#8800dd;margin-right:5px;font-size:.45rem;"></i>Username</label>
+    <div class="ls-input-wrap">
+      <input type="text" id="adminUser" class="ls-input" placeholder="admin" autocomplete="off" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+
+    <label class="ls-lbl" for="adminPw"><i class="fas fa-lock" style="color:#8800dd;margin-right:5px;font-size:.45rem;"></i>Password</label>
+    <div class="ls-input-wrap">
+      <input type="password" id="adminPw" class="ls-input" placeholder="••••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="ls-toggle-pw" onclick="togglePw('adminPw',this)"><i class="fas fa-eye"></i></button>
+    </div>
+
+    <div class="ls-err-msg" id="lsErr"><i class="fas fa-times-circle" style="margin-right:5px;"></i><span id="lsErrTxt"></span></div>
+    <button class="ls-login-btn" id="lsLoginBtn" onclick="adminLogin()">
+      <span class="ls-btn-txt"><i class="fas fa-shield-alt" style="margin-right:8px;"></i>ACCESS ADMIN PANEL</span>
+    </button>
+    <button class="ls-back" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left" style="margin-right:5px;font-size:.4rem;"></i>Back to User Portal</button>
+
+    <!-- First run notice -->
+    <div id="firstRunNotice" style="display:none;margin-top:14px;background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.18);border-radius:10px;padding:10px 12px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#ffee00;letter-spacing:2px;margin-bottom:4px;"><i class="fas fa-star" style="margin-right:5px;"></i>FIRST TIME SETUP</div>
+      <div style="font-family:'Exo 2',sans-serif;font-size:.62rem;color:#9aa3b8;">Default credentials: <strong style="color:#e8edf8;">admin</strong> / <strong style="color:#e8edf8;">GT8Admin#2024</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div id="adminWrap">
+  <!-- TOP NAV -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <div class="nav-hex">GT8</div>
+      <div>
+        <div class="nav-title">ADMIN</div>
+      </div>
+      <div class="nav-badge">v16</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+        <i class="fas fa-chart-bar"></i><span>OVERVIEW</span>
+      </button>
+      <button class="nav-tab" data-tab="keys" onclick="switchTab('keys')">
+        <i class="fas fa-key"></i><span>KEYS</span>
+      </button>
+      <button class="nav-tab" data-tab="sessions" onclick="switchTab('sessions')">
+        <i class="fas fa-users"></i><span>SESSIONS</span>
+      </button>
+      <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">
+        <i class="fas fa-cog"></i><span>SETTINGS</span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <span class="nav-admin-name" id="navAdminName">admin</span>
+      <button class="nav-logout-btn" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i>&nbsp;EXIT</button>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div id="tab-overview" class="tab-pane active">
+      <div class="sec-header" style="margin-bottom:14px;">
+        <div><div class="sec-title">DASHBOARD</div><div class="sec-sub">GT8 Oracle v16 · Control Center</div></div>
+        <button class="btn-secondary btn-sm" onclick="refreshAll()"><i class="fas fa-sync-alt"></i>&nbsp;REFRESH</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card sc-purple">
+          <div class="sc-icon"><i class="fas fa-key"></i></div>
+          <div class="sc-val" id="stat-total">0</div>
+          <div class="sc-lbl">TOTAL KEYS</div>
+          <div class="sc-delta" id="stat-total-sub">All keys registered</div>
+        </div>
+        <div class="stat-card sc-green">
+          <div class="sc-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="sc-val" id="stat-active">0</div>
+          <div class="sc-lbl">ACTIVE KEYS</div>
+          <div class="sc-delta" id="stat-active-sub">Currently valid</div>
+        </div>
+        <div class="stat-card sc-gold">
+          <div class="sc-icon"><i class="fas fa-clock"></i></div>
+          <div class="sc-val" id="stat-expired">0</div>
+          <div class="sc-lbl">EXPIRED KEYS</div>
+          <div class="sc-delta" id="stat-expired-sub">Need renewal</div>
+        </div>
+        <div class="stat-card sc-red">
+          <div class="sc-icon"><i class="fas fa-ban"></i></div>
+          <div class="sc-val" id="stat-disabled">0</div>
+          <div class="sc-lbl">DISABLED</div>
+          <div class="sc-delta" id="stat-disabled-sub">Manually blocked</div>
+        </div>
+      </div>
+
+      <!-- Quick create + recent activity side by side on desktop -->
+      <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+        <!-- Recent Activity -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <div>
+              <div class="th-title">RECENT ACTIVITY</div>
+            </div>
+            <button class="btn-primary btn-sm" onclick="switchTab('keys');openCreateModal()">
+              <i class="fas fa-plus"></i>&nbsp;CREATE KEY
+            </button>
+          </div>
+          <div style="padding:16px;" id="activityList">
+            <div class="empty-state" style="padding:30px 20px;">
+              <div class="empty-icon"><i class="fas fa-history"></i></div>
+              <div class="empty-title">NO ACTIVITY YET</div>
+              <div class="empty-sub">Create keys to see activity here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── KEYS TAB ── -->
+    <div id="tab-keys" class="tab-pane">
+      <div class="sec-header">
+        <div><div class="sec-title">KEY MANAGER</div><div class="sec-sub">Create, manage, and monitor access keys</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" id="keySearch" placeholder="SEARCH KEYS..." oninput="renderKeysTable()">
+          </div>
+          <button class="btn-primary" onclick="openCreateModal()"><i class="fas fa-plus"></i>&nbsp;CREATE KEY</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="th-title">ACCESS KEYS</div>
+          <span class="th-count" id="keysCount">0 keys</span>
+        </div>
+        <div id="keysTableWrap">
+          <div class="empty-state"><div class="empty-icon"><i class="fas fa-key"></i></div><div class="empty-title">NO KEYS YET</div><div class="empty-sub">Click CREATE KEY to generate your first access key</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SESSIONS TAB ── -->
+    <div id="tab-sessions" class="tab-pane">
+      <div class="sec-header">
+        <div><div class="sec-title">SESSION MONITOR</div><div class="sec-sub">View all key activations and session history</div></div>
+        <button class="btn-secondary btn-sm" onclick="renderSessions()"><i class="fas fa-sync-alt"></i>&nbsp;REFRESH</button>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);max-width:400px;">
+        <div class="stat-card sc-green">
+          <div class="sc-icon sc-icon-sm"><i class="fas fa-user-check"></i></div>
+          <div class="sc-val" id="sess-total-act">0</div>
+          <div class="sc-lbl">TOTAL ACTIVATIONS</div>
+        </div>
+        <div class="stat-card sc-blue">
+          <div class="sc-icon"><i class="fas fa-fingerprint"></i></div>
+          <div class="sc-val" id="sess-unique">0</div>
+          <div class="sc-lbl">UNIQUE DEVICES</div>
+        </div>
+      </div>
+
+      <div id="sessionsList">
+        <div class="empty-state"><div class="empty-icon"><i class="fas fa-users"></i></div><div class="empty-title">NO SESSIONS YET</div><div class="empty-sub">Session data appears here when keys are activated</div></div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS TAB ── -->
+    <div id="tab-settings" class="tab-pane">
+      <div class="sec-header" style="margin-bottom:20px;">
+        <div><div class="sec-title">SETTINGS</div><div class="sec-sub">Admin configuration & security</div></div>
+      </div>
+
+      <!-- Cloud Status Card -->
+      <div class="settings-card" id="cloudStatusCard">
+        <div class="settings-card-title"><i class="fas fa-cloud" style="color:#00ff9f;margin-right:8px;"></i>CLOUD STORAGE STATUS</div>
+        <div id="cloudStatusBody">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="settings-card">
+        <div class="settings-card-title"><i class="fas fa-lock" style="color:#8800dd;margin-right:8px;"></i>CHANGE ADMIN PASSWORD</div>
+        <div class="form-group">
+          <label class="form-label">CURRENT PASSWORD</label>
+          <div style="position:relative;">
+            <input type="password" class="form-input" id="settCurPw" placeholder="Current password">
+            <button class="ls-toggle-pw" onclick="togglePw('settCurPw',this)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">NEW PASSWORD</label>
+            <div style="position:relative;">
+              <input type="password" class="form-input" id="settNewPw" placeholder="New password">
+              <button class="ls-toggle-pw" onclick="togglePw('settNewPw',this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">CONFIRM PASSWORD</label>
+            <div style="position:relative;">
+              <input type="password" class="form-input" id="settConfPw" placeholder="Confirm new password">
+              <button class="ls-toggle-pw" onclick="togglePw('settConfPw',this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+        </div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;margin-bottom:14px;"><i class="fas fa-info-circle" style="margin-right:5px;color:#3a4050;"></i>Min 8 characters · Must include letters and numbers</div>
+        <button class="btn-primary" onclick="changeAdminPassword()"><i class="fas fa-save"></i>&nbsp;UPDATE PASSWORD</button>
+        <div id="pwChangeMsg" style="margin-top:10px;font-family:'Share Tech Mono',monospace;font-size:.4rem;letter-spacing:1px;min-height:18px;"></div>
+      </div>
+
+      <!-- Default Settings -->
+      <div class="settings-card">
+        <div class="settings-card-title"><i class="fas fa-sliders-h" style="color:#ffee00;margin-right:8px;"></i>DEFAULT KEY SETTINGS</div>
+        <div class="settings-row">
+          <div><div class="sr-label">Default Duration</div><div class="sr-sub">Duration pre-selected when creating keys</div></div>
+          <select class="form-select" id="settDefDur" style="width:160px;" onchange="saveDefaultSettings()">
+            <option value="24h">24 Hours</option>
+            <option value="7d">7 Days</option>
+            <option value="30d">30 Days</option>
+            <option value="lifetime">Lifetime</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div><div class="sr-label">Auto-Expire Disabled Keys</div><div class="sr-sub">Automatically mark disabled expired keys</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="settAutoExpire" checked onchange="saveDefaultSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <div><div class="sr-label">Show Usage Stats on Keys</div><div class="sr-sub">Display activation count in key list</div></div>
+          <label class="toggle">
+            <input type="checkbox" id="settShowUsage" checked onchange="saveDefaultSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="settings-card" style="border-color:rgba(255,34,85,.15);">
+        <div class="settings-card-title" style="color:#ff2255;"><i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i>DANGER ZONE</div>
+        <div class="settings-row">
+          <div><div class="sr-label">Clear All Expired Keys</div><div class="sr-sub">Permanently remove all expired key entries</div></div>
+          <button class="btn-danger btn-sm" onclick="clearExpiredKeys()"><i class="fas fa-trash"></i>&nbsp;CLEAR EXPIRED</button>
+        </div>
+        <div class="settings-row">
+          <div><div class="sr-label">Reset All Sessions</div><div class="sr-sub">Force logout all active user sessions</div></div>
+          <button class="btn-danger btn-sm" onclick="confirmResetSessions()"><i class="fas fa-power-off"></i>&nbsp;RESET SESSIONS</button>
+        </div>
+        <div class="settings-row">
+          <div><div class="sr-label">Factory Reset</div><div class="sr-sub">Delete ALL keys and reset to default state</div></div>
+          <button class="btn-danger btn-sm" onclick="confirmFactoryReset()"><i class="fas fa-bomb"></i>&nbsp;FACTORY RESET</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /adminWrap -->
+
+<!-- ══ CREATE KEY MODAL ══ -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal-card">
+    <div class="modal-hd">
+      <div class="modal-title"><i class="fas fa-plus" style="font-size:.7rem;margin-right:8px;color:#cc44ff;"></i>CREATE ACCESS KEY</div>
+      <button class="modal-close" onclick="closeCreateModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div id="createFormView">
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-tag" style="color:#8800dd;margin-right:5px;font-size:.4rem;"></i>KEY LABEL (OPTIONAL)</label>
+        <input type="text" class="form-input" id="newKeyLabel" placeholder="e.g. User 001 / VIP Member">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-clock" style="color:#8800dd;margin-right:5px;font-size:.4rem;"></i>DURATION</label>
+        <div class="duration-grid">
+          <div class="dur-btn lifetime" data-dur="lifetime" onclick="selectDuration('lifetime')"><span class="dur-val">∞</span><span class="dur-label">LIFETIME</span></div>
+          <div class="dur-btn" data-dur="1h" onclick="selectDuration('1h')"><span class="dur-val">1H</span><span class="dur-label">1 HOUR</span></div>
+          <div class="dur-btn" data-dur="2h" onclick="selectDuration('2h')"><span class="dur-val">2H</span><span class="dur-label">2 HOURS</span></div>
+          <div class="dur-btn" data-dur="6h" onclick="selectDuration('6h')"><span class="dur-val">6H</span><span class="dur-label">6 HOURS</span></div>
+          <div class="dur-btn" data-dur="12h" onclick="selectDuration('12h')"><span class="dur-val">12H</span><span class="dur-label">12 HOURS</span></div>
+          <div class="dur-btn selected" data-dur="24h" onclick="selectDuration('24h')"><span class="dur-val">24H</span><span class="dur-label">24 HOURS</span></div>
+          <div class="dur-btn" data-dur="3d" onclick="selectDuration('3d')"><span class="dur-val">3D</span><span class="dur-label">3 DAYS</span></div>
+          <div class="dur-btn" data-dur="7d" onclick="selectDuration('7d')"><span class="dur-val">7D</span><span class="dur-label">7 DAYS</span></div>
+          <div class="dur-btn" data-dur="30d" onclick="selectDuration('30d')"><span class="dur-val">30D</span><span class="dur-label">30 DAYS</span></div>
+          <div class="dur-btn" data-dur="custom" onclick="selectDuration('custom')" style="grid-column:span 3;"><span class="dur-val" style="font-size:.55rem;">CUSTOM DATE/TIME</span><span class="dur-label">Pick specific expiry</span></div>
+        </div>
+      </div>
+
+      <div class="form-group" id="customDateGroup" style="display:none;">
+        <label class="form-label"><i class="fas fa-calendar" style="color:#8800dd;margin-right:5px;"></i>EXPIRY DATE & TIME</label>
+        <input type="datetime-local" class="form-input" id="customExpiryDt" style="color-scheme:dark;" onchange="updateKeyPreview()">
+        <div class="form-hint">Select specific date and time for key expiration</div>
+      </div>
+
+      <div class="key-preview-card" id="keyPreviewCard">
+        <div class="kp-label">KEY PREVIEW</div>
+        <div class="kp-key" id="kpKeyText">GT8-••••-••••-••••</div>
+        <div class="kp-expiry" id="kpExpiry">Duration: 24 Hours · Expires: calculating...</div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="btn-primary" style="flex:1;justify-content:center;" onclick="createKey()"><i class="fas fa-plus-circle"></i>&nbsp;CREATE KEY</button>
+        <button class="btn-secondary" onclick="closeCreateModal()">CANCEL</button>
+      </div>
+    </div>
+
+    <!-- Success view (shown after key created) -->
+    <div id="createSuccessView" style="display:none;">
+      <div class="created-key-display">
+        <div class="ckd-label"><i class="fas fa-check-circle" style="margin-right:6px;"></i>KEY CREATED SUCCESSFULLY</div>
+        <div class="ckd-key" id="createdKeyText">GT8-XXXX-XXXX-XXXX</div>
+        <div class="ckd-sub" id="createdKeyExpiry">Expires: --</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;">
+        <button class="btn-primary" style="flex:1;justify-content:center;" onclick="copyCreatedKey()"><i class="fas fa-copy"></i>&nbsp;COPY KEY</button>
+        <button class="btn-secondary" style="flex:1;justify-content:center;" onclick="createAnotherKey()"><i class="fas fa-plus"></i>&nbsp;ANOTHER</button>
+      </div>
+      <button class="btn-secondary" style="width:100%;justify-content:center;" onclick="closeCreateModal()">DONE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXTEND KEY MODAL ══ -->
+<div class="modal-overlay" id="extendModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-hd">
+      <div class="modal-title"><i class="fas fa-plus-circle" style="font-size:.7rem;margin-right:8px;color:#ffee00;"></i>EXTEND KEY</div>
+      <button class="modal-close" onclick="closeExtendModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:2px;margin-bottom:4px;">EXTENDING KEY</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.72rem;color:#e8edf8;letter-spacing:2px;" id="extKeyText">GT8-••••</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.4rem;color:#9aa3b8;margin-top:4px;" id="extCurrentExpiry">Current expiry: --</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ADD DURATION</label>
+      <div class="extend-grid">
+        <div class="ext-btn" data-ext="1h" onclick="selectExtension('1h')"><span class="ext-val">+1H</span><span class="ext-lbl">1 Hour</span></div>
+        <div class="ext-btn" data-ext="6h" onclick="selectExtension('6h')"><span class="ext-val">+6H</span><span class="ext-lbl">6 Hours</span></div>
+        <div class="ext-btn" data-ext="12h" onclick="selectExtension('12h')"><span class="ext-val">+12H</span><span class="ext-lbl">12 Hrs</span></div>
+        <div class="ext-btn" data-ext="24h" onclick="selectExtension('24h')"><span class="ext-val">+24H</span><span class="ext-lbl">1 Day</span></div>
+        <div class="ext-btn" data-ext="3d" onclick="selectExtension('3d')"><span class="ext-val">+3D</span><span class="ext-lbl">3 Days</span></div>
+        <div class="ext-btn" data-ext="7d" onclick="selectExtension('7d')"><span class="ext-val">+7D</span><span class="ext-lbl">7 Days</span></div>
+        <div class="ext-btn" data-ext="30d" onclick="selectExtension('30d')"><span class="ext-val">+30D</span><span class="ext-lbl">30 Days</span></div>
+        <div class="ext-btn" data-ext="lifetime" onclick="selectExtension('lifetime')"><span class="ext-val">∞</span><span class="ext-lbl">Lifetime</span></div>
+      </div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#9aa3b8;letter-spacing:1px;background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.15);border-radius:8px;padding:10px 12px;margin-bottom:16px;" id="extNewExpiry">Select an extension to preview new expiry</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary" style="flex:1;justify-content:center;background:linear-gradient(135deg,#554400,#998800,#ccbb00,#998800,#554400);" onclick="applyExtension()" id="extApplyBtn" disabled><i class="fas fa-check"></i>&nbsp;APPLY EXTENSION</button>
+      <button class="btn-secondary" onclick="closeExtendModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM DIALOG ══ -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-card" style="position:relative;">
+    <div class="confirm-icon" id="confirmIcon"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="confirm-title" id="confirmTitle">CONFIRM ACTION</div>
+    <div class="confirm-msg" id="confirmMsg">Are you sure?</div>
+    <div class="confirm-btns">
+      <button class="btn-danger" id="confirmYesBtn" onclick="confirmYes()"><i class="fas fa-check"></i>&nbsp;CONFIRM</button>
+      <button class="btn-secondary" onclick="closeConfirm()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="adminToast"><i class="fas fa-check-circle at-icon"></i><span class="at-text" id="adminToastTxt">Done</span></div>
+
+<script>
+'use strict';
+// ╔══════════════════════════════════════════════════════════════╗
+// ║              GT8 ORACLE — CLOUD CONFIG                       ║
+// ║  PASTE YOUR jsonbin.io DETAILS BELOW (must match other files)║
+// ╚══════════════════════════════════════════════════════════════╝
+const GT8_CONFIG = {
+  API_KEY: '$2a$10$mUh0QQ7Qop8hTH1Sd3UGZeZoW.5EjBzQ5FtgEuyYRzRNDbdEk3BhO',   // ← Paste your JSONBin.io Master Key here
+  BIN_ID:  '6a2681aeda38895dfe988e0a',   // ← Paste your JSONBin.io Bin ID here
+};
+// ════════════════════════════════════════════════════════════════
+const CLOUD_MODE = !!(GT8_CONFIG.API_KEY && GT8_CONFIG.BIN_ID);
+
+// ══════════════════════════════════════════════
+// VAULT + ADMIN AUTH
+// ══════════════════════════════════════════════
+const GT8Vault = {
+  VK:'gt8_vault_v1', SK:'gt8_session_v1', ADK:'gt8_admin_v1', SETT:'gt8_settings_v1',
+  enc(d){try{return btoa(unescape(encodeURIComponent(JSON.stringify(d))));}catch(e){return null;}},
+  dec(r){try{return JSON.parse(decodeURIComponent(escape(atob(r))));}catch(e){return null;}},
+  // Cloud-aware key loading
+  async loadKeys(){
+    if(CLOUD_MODE){
+      try{
+        const r=await fetch('https://api.jsonbin.io/v3/b/'+GT8_CONFIG.BIN_ID+'/latest',{headers:{'X-Master-Key':GT8_CONFIG.API_KEY,'X-Bin-Meta':'false'}});
+        if(!r.ok)return this._localLoadKeys();
+        const d=await r.json();
+        return Array.isArray(d.keys)?d.keys:[];
+      }catch(e){return this._localLoadKeys();}
+    }
+    return this._localLoadKeys();
+  },
+  _localLoadKeys(){try{const r=localStorage.getItem(this.VK);return r?(this.dec(r)||[]):[];}catch(e){return[];}},
+  // Cloud-aware key saving
+  async saveKeys(k){
+    if(CLOUD_MODE){
+      try{
+        await fetch('https://api.jsonbin.io/v3/b/'+GT8_CONFIG.BIN_ID,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':GT8_CONFIG.API_KEY},body:JSON.stringify({keys:k,_ver:'GT8v16',_updated:Date.now()})});
+        return;
+      }catch(e){}
+    }
+    try{localStorage.setItem(this.VK,this.enc(k));}catch(e){}
+  },
+  loadAdmin(){try{const r=localStorage.getItem(this.ADK);return r?(this.dec(r)||null):null;}catch(e){return null;}},
+  saveAdmin(a){try{localStorage.setItem(this.ADK,this.enc(a));}catch(e){}},
+  loadSettings(){try{const r=localStorage.getItem(this.SETT);return r?(this.dec(r)||{}):{};}catch(e){return{};}},
+  saveSettings(s){try{localStorage.setItem(this.SETT,this.enc(s));}catch(e){}},
+  genKey(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const seg=()=>Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('');return`GT8-${seg()}-${seg()}-${seg()}`;},
+  genId(){return'k_'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+};
+
+// Duration config
+const DURATIONS = {
+  'lifetime':null,'1h':3600000,'2h':7200000,'6h':21600000,'12h':43200000,
+  'custom':null,'24h':86400000,'3d':259200000,'7d':604800000,'30d':2592000000
+};
+const DUR_LABELS = {
+  'lifetime':'Lifetime','1h':'1 Hour','2h':'2 Hours','6h':'6 Hours','12h':'12 Hours',
+  '24h':'24 Hours','3d':'3 Days','7d':'7 Days','30d':'30 Days','custom':'Custom'
+};
+
+// ══════════════════════════════════════════════
+// HASHING
+// ══════════════════════════════════════════════
+const HASH_SALT = 'GT8_ORACLE_ADMIN_SALT_v16';
+async function hashPw(pw) {
+  const data = new TextEncoder().encode(pw + HASH_SALT);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function verifyPw(pw, storedHash) {
+  const h = await hashPw(pw);
+  return h === storedHash;
+}
+const DEFAULT_PW = 'GT8Admin#2024';
+const DEFAULT_USER = 'admin';
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let isAdminLoggedIn = false;
+let adminSession = null;
+let selectedDuration = '24h';
+let extendTarget = null;
+let extendAmount = null;
+let confirmCallback = null;
+let _createdKey = null;
+let _adminToastT = null;
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+
+function initCloudStatus() {
+  const body = document.getElementById('cloudStatusBody');
+  if (!body) return;
+  if (CLOUD_MODE) {
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+        <div style="width:10px;height:10px;border-radius:50%;background:#00ff9f;box-shadow:0 0 8px #00cc77;flex-shrink:0;"></div>
+        <div>
+          <div style="font-family:'Exo 2',sans-serif;font-size:.72rem;color:#c8cfe0;">Cloud Mode Active</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:1px;margin-top:2px;">Keys work across ALL browsers and devices</div>
+        </div>
+      </div>
+      <div style="padding:12px 0;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#5a6070;letter-spacing:1px;margin-bottom:6px;">BIN ID</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.55rem;color:#9aa3b8;letter-spacing:1px;">${GT8_CONFIG.BIN_ID.slice(0,8)}...${GT8_CONFIG.BIN_ID.slice(-4)}</div>
+      </div>
+      <button class="btn-secondary btn-sm" onclick="testCloudConnection()" style="margin-top:4px;"><i class="fas fa-plug"></i>&nbsp;TEST CONNECTION</button>
+      <span id="connTestResult" style="font-family:'Share Tech Mono',monospace;font-size:.38rem;letter-spacing:1px;margin-left:10px;"></span>`;
+  } else {
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+        <div style="width:10px;height:10px;border-radius:50%;background:#ffcc00;box-shadow:0 0 8px #cc9900;flex-shrink:0;"></div>
+        <div>
+          <div style="font-family:'Exo 2',sans-serif;font-size:.72rem;color:#ffcc00;">Local Mode — Keys only work on THIS browser</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#5a6070;letter-spacing:1px;margin-top:2px;">To fix: set up JSONBin.io and add your API key to all 3 HTML files</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,204,0,.05);border:1px solid rgba(255,204,0,.15);border-radius:10px;padding:14px;margin-top:12px;">
+        <div style="font-family:'Orbitron',sans-serif;font-size:.65rem;color:#ffee00;letter-spacing:2px;margin-bottom:10px;">HOW TO ENABLE CLOUD MODE</div>
+        <div style="font-family:'Exo 2',sans-serif;font-size:.65rem;color:#9aa3b8;line-height:1.7;">
+          <span style="color:#ffcc00;">Step 1:</span> Go to <strong style="color:#e8edf8;">jsonbin.io</strong> → Sign up free<br>
+          <span style="color:#ffcc00;">Step 2:</span> Click <strong style="color:#e8edf8;">"New Bin"</strong> → paste <code style="color:#00ff9f;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px;">{"keys":[]}</code> → Save<br>
+          <span style="color:#ffcc00;">Step 3:</span> Copy the <strong style="color:#e8edf8;">Bin ID</strong> from the URL bar<br>
+          <span style="color:#ffcc00;">Step 4:</span> Go to <strong style="color:#e8edf8;">Account → API Keys</strong> → Create → Copy<br>
+          <span style="color:#ffcc00;">Step 5:</span> Open each HTML file in Notepad → Find <code style="color:#00ff9f;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px;">GT8_CONFIG</code><br>
+          <span style="color:#ffcc00;">Step 6:</span> Paste your <strong style="color:#e8edf8;">API_KEY</strong> and <strong style="color:#e8edf8;">BIN_ID</strong> in all 3 files → Save → Re-upload
+        </div>
+      </div>`;
+  }
+}
+
+async function testCloudConnection() {
+  const result = document.getElementById('connTestResult');
+  if (result) result.textContent = 'Testing...';
+  if (!CLOUD_MODE) return;
+  try {
+    const r = await fetch('https://api.jsonbin.io/v3/b/' + GT8_CONFIG.BIN_ID + '/latest', {
+      headers: { 'X-Master-Key': GT8_CONFIG.API_KEY, 'X-Bin-Meta': 'false' }
+    });
+    if (r.ok) {
+      if (result) { result.textContent = '✓ Connected!'; result.style.color = '#00ff9f'; }
+      showToast('Cloud connection successful', 'ok');
+    } else {
+      if (result) { result.textContent = '✗ Failed (check API key/Bin ID)'; result.style.color = '#ff2255'; }
+      showToast('Connection failed — check your config', 'err');
+    }
+  } catch(e) {
+    if (result) { result.textContent = '✗ Network error'; result.style.color = '#ff2255'; }
+    showToast('Network error', 'err');
+  }
+}
+
+window.onload = async function() {
+  // Check if admin is already set up
+  const admin = GT8Vault.loadAdmin();
+  if (!admin) {
+    document.getElementById('firstRunNotice').style.display = 'block';
+  }
+
+  // Check existing admin session (valid for 4 hours)
+  const stored = sessionStorage.getItem('gt8_admin_session');
+  if (stored) {
+    try {
+      const sess = JSON.parse(atob(stored));
+      if (sess && sess.token && sess.loggedInAt && (Date.now() - sess.loggedInAt) < 14400000) {
+        isAdminLoggedIn = true;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminWrap').classList.add('visible');
+        initDashboard();
+  initCloudStatus();
+        return;
+      }
+    } catch(e) {}
+  }
+
+  document.getElementById('adminUser').focus();
+};
+
+async function adminLogin() {
+  const userEl = document.getElementById('adminUser');
+  const pwEl = document.getElementById('adminPw');
+  const btn = document.getElementById('lsLoginBtn');
+  const errEl = document.getElementById('lsErr');
+  const errTxtEl = document.getElementById('lsErrTxt');
+
+  const username = userEl.value.trim();
+  const password = pwEl.value;
+
+  if (!username || !password) {
+    showLoginErr('Enter username and password');
+    return;
+  }
+
+  btn.classList.add('loading'); btn.disabled = true;
+  errEl.classList.remove('show');
+  await new Promise(r => setTimeout(r, 700));
+
+  const admin = GT8Vault.loadAdmin();
+  let validUser, validPw;
+
+  if (!admin) {
+    // First run: use defaults
+    validUser = username === DEFAULT_USER;
+    validPw = password === DEFAULT_PW;
+    if (validUser && validPw) {
+      // Save default admin
+      const hash = await hashPw(password);
+      GT8Vault.saveAdmin({ username: DEFAULT_USER, hash });
+    }
+  } else {
+    validUser = username === (admin.username || DEFAULT_USER);
+    validPw = await verifyPw(password, admin.hash);
+  }
+
+  if (!validUser || !validPw) {
+    btn.classList.remove('loading'); btn.disabled = false;
+    showLoginErr('Invalid credentials');
+    pwEl.classList.add('err');
+    setTimeout(() => pwEl.classList.remove('err'), 600);
+    return;
+  }
+
+  // Success
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  adminSession = { token, loggedInAt: Date.now() };
+  sessionStorage.setItem('gt8_admin_session', btoa(JSON.stringify(adminSession)));
+  isAdminLoggedIn = true;
+
+  btn.classList.remove('loading');
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminWrap').classList.add('visible');
+  initDashboard();
+}
+
+function showLoginErr(msg) {
+  const errEl = document.getElementById('lsErr');
+  document.getElementById('lsErrTxt').textContent = msg;
+  errEl.classList.add('show');
+  setTimeout(() => errEl.classList.remove('show'), 3500);
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('gt8_admin_session');
+  isAdminLoggedIn = false;
+  window.location.href = 'index.html';
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD INIT
+// ══════════════════════════════════════════════
+function initDashboard() {
+  loadSettings();
+  refreshAll();
+}
+
+function refreshAll() {
+  updateStats();
+  renderActivity();
+  renderKeysTable();
+  renderSessions();
+}
+
+// ══════════════════════════════════════════════
+// TAB NAVIGATION
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  if (tab === 'keys') renderKeysTable();
+  if (tab === 'sessions') renderSessions();
+}
+
+// ══════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════
+async function updateStats() {
+  const keys = await GT8Vault.loadKeys();
+  const now = Date.now();
+  const active = keys.filter(k => k.status === 'active' && (!k.expiresAt || k.expiresAt > now)).length;
+  const expired = keys.filter(k => k.expiresAt && k.expiresAt <= now).length;
+  const disabled = keys.filter(k => k.status === 'disabled').length;
+
+  animateCount('stat-total', keys.length);
+  animateCount('stat-active', active);
+  animateCount('stat-expired', expired);
+  animateCount('stat-disabled', disabled);
+
+  document.getElementById('stat-total-sub').textContent = keys.length + ' keys registered';
+  document.getElementById('stat-active-sub').textContent = active + ' valid now';
+  document.getElementById('stat-expired-sub').textContent = expired + ' need renewal';
+  document.getElementById('stat-disabled-sub').textContent = disabled + ' manually blocked';
+}
+
+function animateCount(id, target) {
+  const el = document.getElementById(id); if (!el) return;
+  const start = parseInt(el.textContent) || 0;
+  const diff = target - start;
+  if (diff === 0) return;
+  const steps = Math.min(Math.abs(diff), 20);
+  const step = diff / steps; let cur = start; let i = 0;
+  const t = setInterval(() => {
+    cur += step; i++;
+    el.textContent = Math.round(cur);
+    if (i >= steps) { el.textContent = target; clearInterval(t); }
+  }, 30);
+}
+
+// ══════════════════════════════════════════════
+// ACTIVITY
+// ══════════════════════════════════════════════
+async function renderActivity() {
+  const keys = await GT8Vault.loadKeys();
+  const events = [];
+  keys.forEach(k => {
+    events.push({ type:'create', key:k.key, label:k.label, time:k.createdAt });
+    (k.activations || []).forEach(a => {
+      events.push({ type:'activate', key:k.key, label:k.label, time:a.time, device:a.device });
+    });
+    if (k.status==='expired' || (k.expiresAt && Date.now()>k.expiresAt)) {
+      if (k.expiresAt) events.push({ type:'expire', key:k.key, label:k.label, time:k.expiresAt });
+    }
+    if (k.status==='disabled') {
+      events.push({ type:'disable', key:k.key, label:k.label, time:k.lastUsedAt||k.createdAt });
+    }
+  });
+  events.sort((a,b) => b.time - a.time);
+  const recent = events.slice(0, 12);
+
+  const container = document.getElementById('activityList');
+  if (!recent.length) {
+    container.innerHTML = `<div class="empty-state" style="padding:30px 20px;"><div class="empty-icon"><i class="fas fa-history"></i></div><div class="empty-title">NO ACTIVITY YET</div><div class="empty-sub">Create keys to see activity here</div></div>`;
+    return;
+  }
+
+  const typeConfig = {
+    create: { cls:'ai-dot-create', icon:'fas fa-plus-circle', label:'Key Created' },
+    activate: { cls:'ai-dot-activate', icon:'fas fa-unlock-alt', label:'Key Activated' },
+    expire: { cls:'ai-dot-expire', icon:'fas fa-clock', label:'Key Expired' },
+    disable: { cls:'ai-dot-disable', icon:'fas fa-ban', label:'Key Disabled' },
+  };
+
+  container.innerHTML = `<div class="activity-list">${recent.map((ev,i) => {
+    const cfg = typeConfig[ev.type] || typeConfig.create;
+    const keyShort = ev.key ? ev.key.slice(-8) : '••••';
+    return `<div class="activity-item" style="animation-delay:${i*0.04}s">
+      <div class="ai-dot ${cfg.cls}"></div>
+      <div class="ai-content">
+        <div class="ai-title"><i class="${cfg.icon}" style="margin-right:6px;font-size:.55rem;opacity:.7;"></i>${cfg.label}${ev.label ? ` — ${ev.label}` : ''}</div>
+        <div class="ai-meta">••••-${keyShort}${ev.device ? ` · ${ev.device}` : ''}</div>
+      </div>
+      <div class="ai-time">${timeAgo(ev.time)}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// KEYS TABLE
+// ══════════════════════════════════════════════
+async function renderKeysTable() {
+  let keys = await GT8Vault.loadKeys();
+  const search = (document.getElementById('keySearch')?.value || '').toLowerCase();
+  if (search) {
+    keys = keys.filter(k =>
+      k.key.toLowerCase().includes(search) ||
+      (k.label || '').toLowerCase().includes(search) ||
+      k.status.toLowerCase().includes(search) ||
+      (k.durationType || '').toLowerCase().includes(search)
+    );
+  }
+
+  document.getElementById('keysCount').textContent = keys.length + ' key' + (keys.length !== 1 ? 's' : '');
+
+  const wrap = document.getElementById('keysTableWrap');
+  if (!keys.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-key"></i></div><div class="empty-title">${search ? 'NO MATCHES' : 'NO KEYS YET'}</div><div class="empty-sub">${search ? 'Try a different search term' : 'Click CREATE KEY to generate your first access key'}</div></div>`;
+    return;
+  }
+
+  const now = Date.now();
+  wrap.innerHTML = `<div style="overflow-x:auto;"><table class="keys-table">
+    <thead><tr>
+      <th>KEY</th><th>LABEL</th><th>STATUS</th><th class="hide-mobile">DURATION</th><th class="hide-mobile">EXPIRES</th><th>USES</th><th>ACTIONS</th>
+    </tr></thead>
+    <tbody>${keys.map(k => {
+      const effectiveStatus = k.expiresAt && k.expiresAt <= now ? 'expired' : k.status;
+      const statusBadge = {
+        active: `<span class="status-badge sb-active"><span class="sb-dot"></span>ACTIVE</span>`,
+        expired: `<span class="status-badge sb-expired"><span class="sb-dot"></span>EXPIRED</span>`,
+        disabled: `<span class="status-badge sb-disabled"><span class="sb-dot"></span>DISABLED</span>`,
+      }[effectiveStatus] || '';
+      const lifetimeBadge = !k.expiresAt ? `<span class="status-badge sb-lifetime" style="font-size:.32rem;"><i class="fas fa-infinity" style="margin-right:3px;"></i>LIFETIME</span>` : '';
+      const expiryText = k.expiresAt ? formatDate(k.expiresAt) : '—';
+      const expiryClass = k.expiresAt && k.expiresAt - now < 3600000 && effectiveStatus === 'active' ? 'style="color:#ffcc00"' : '';
+      const keyMasked = k.key.replace(/(.{3}).{8}(.{4})/, '$1-••••-••••-$2');
+
+      return `<tr>
+        <td>
+          <div class="key-cell">
+            <span class="key-text key-masked" onclick="toggleKeyReveal(this,'${k.key}')" title="Click to reveal">${keyMasked}</span>
+          </div>
+        </td>
+        <td><span class="key-label${k.label ? '' : ' no-label'}">${k.label || 'no label'}</span></td>
+        <td>${statusBadge}${!k.expiresAt&&effectiveStatus==='active'?' '+lifetimeBadge:''}</td>
+        <td class="hide-mobile"><span class="duration-text">${DUR_LABELS[k.durationType] || k.durationType || '—'}</span></td>
+        <td class="hide-mobile"><span class="date-text" ${expiryClass}>${expiryText}</span></td>
+        <td><span class="usage-text">${k.usageCount || 0}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn-icon copy" onclick="copyKey('${k.key}')" title="Copy Key"><i class="fas fa-copy"></i></button>
+            <button class="btn-icon extend" onclick="openExtendModal('${k.id}')" title="Extend Key"><i class="fas fa-plus-circle"></i></button>
+            <button class="btn-icon ${effectiveStatus==='disabled'?'enable':'disable'}" onclick="toggleKeyStatus('${k.id}')" title="${effectiveStatus==='disabled'?'Enable':'Disable'} Key"><i class="fas fa-${effectiveStatus==='disabled'?'check':'ban'}"></i></button>
+            <button class="btn-icon del" onclick="confirmDeleteKey('${k.id}')" title="Delete Key"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function toggleKeyReveal(el, fullKey) {
+  if (el.classList.contains('revealed')) {
+    el.textContent = fullKey.replace(/(.{3}).{8}(.{4})/, '$1-••••-••••-$2');
+    el.classList.remove('revealed');
+  } else {
+    el.textContent = fullKey;
+    el.classList.add('revealed');
+    setTimeout(() => {
+      if (el.classList.contains('revealed')) {
+        el.textContent = fullKey.replace(/(.{3}).{8}(.{4})/, '$1-••••-••••-$2');
+        el.classList.remove('revealed');
+      }
+    }, 8000);
+  }
+}
+
+function copyKey(key) {
+  navigator.clipboard.writeText(key).then(() => showToast('Key copied to clipboard', 'ok')).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = key;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('Key copied!', 'ok');
+  });
+}
+
+async function toggleKeyStatus(id) {
+  const keys = await GT8Vault.loadKeys();
+  const key = keys.find(k => k.id === id);
+  if (!key) return;
+  const now = Date.now();
+  const effectiveStatus = key.expiresAt && key.expiresAt <= now ? 'expired' : key.status;
+  key.status = (effectiveStatus === 'disabled') ? 'active' : 'disabled';
+  await GT8Vault.saveKeys(keys);
+  renderKeysTable();
+  updateStats();
+  renderActivity();
+  showToast(`Key ${key.status === 'active' ? 'enabled' : 'disabled'}`, key.status === 'active' ? 'ok' : 'err');
+}
+
+async function confirmDeleteKey(id) {
+  const keys = await GT8Vault.loadKeys();
+  const key = keys.find(k => k.id === id);
+  if (!key) return;
+  showConfirm(
+    '<i class="fas fa-trash"></i>',
+    'DELETE KEY',
+    `Permanently delete key <strong style="color:#e8edf8;">${key.key.slice(-8)}</strong>?<br><br>This action cannot be undone. Any active sessions using this key will lose access immediately.`,
+    () => {
+      const keys2 = GT8Vault.loadKeys().filter(k => k.id !== id);
+      await GT8Vault.saveKeys(keys2);
+      renderKeysTable(); updateStats(); renderActivity();
+      showToast('Key deleted', 'err');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════
+// CREATE KEY MODAL
+// ══════════════════════════════════════════════
+function openCreateModal() {
+  document.getElementById('createFormView').style.display = 'block';
+  document.getElementById('createSuccessView').style.display = 'none';
+  document.getElementById('newKeyLabel').value = '';
+  selectDuration('24h');
+  updateKeyPreview();
+  document.getElementById('createModal').classList.add('open');
+}
+function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
+
+function selectDuration(dur) {
+  selectedDuration = dur;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-dur="${dur}"]`)?.classList.add('selected');
+  const customGrp = document.getElementById('customDateGroup');
+  if (dur === 'custom') {
+    customGrp.style.display = 'block';
+    const now = new Date(Date.now() + 86400000);
+    const local = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    document.getElementById('customExpiryDt').value = local;
+  } else {
+    customGrp.style.display = 'none';
+  }
+  updateKeyPreview();
+}
+
+function updateKeyPreview() {
+  const expiry = calcExpiry(selectedDuration);
+  const expiryStr = expiry ? `Expires: ${formatDate(expiry)}` : 'Never expires · Lifetime Key';
+  document.getElementById('kpExpiry').textContent = `Duration: ${DUR_LABELS[selectedDuration] || selectedDuration} · ${expiryStr}`;
+}
+
+function calcExpiry(dur) {
+  if (dur === 'lifetime') return null;
+  if (dur === 'custom') {
+    const dt = document.getElementById('customExpiryDt')?.value;
+    return dt ? new Date(dt).getTime() : null;
+  }
+  const ms = DURATIONS[dur];
+  return ms ? Date.now() + ms : null;
+}
+
+async function createKey() {
+  const label = document.getElementById('newKeyLabel').value.trim();
+  const expiresAt = calcExpiry(selectedDuration);
+
+  const newKey = {
+    id: GT8Vault.genId(),
+    key: GT8Vault.genKey(),
+    label: label || '',
+    durationType: selectedDuration,
+    createdAt: Date.now(),
+    expiresAt,
+    status: 'active',
+    activations: [],
+    lastUsedAt: null,
+    usageCount: 0
+  };
+
+  const keys = await GT8Vault.loadKeys();
+  keys.unshift(newKey);
+  await GT8Vault.saveKeys(keys);
+
+  _createdKey = newKey;
+  document.getElementById('createFormView').style.display = 'none';
+  document.getElementById('createSuccessView').style.display = 'block';
+  document.getElementById('createdKeyText').textContent = newKey.key;
+  document.getElementById('createdKeyExpiry').textContent = expiresAt ? `Expires: ${formatDate(expiresAt)}` : 'Never expires · Lifetime Key';
+
+  updateStats(); renderActivity();
+}
+
+function copyCreatedKey() {
+  if (!_createdKey) return;
+  navigator.clipboard.writeText(_createdKey.key)
+    .then(() => showToast('Key copied!', 'ok'))
+    .catch(() => showToast('Copy manually: ' + _createdKey.key, 'info'));
+}
+
+function createAnotherKey() {
+  document.getElementById('createFormView').style.display = 'block';
+  document.getElementById('createSuccessView').style.display = 'none';
+  document.getElementById('newKeyLabel').value = '';
+  selectDuration('24h');
+  updateKeyPreview();
+}
+
+// ══════════════════════════════════════════════
+// EXTEND KEY MODAL
+// ══════════════════════════════════════════════
+function openExtendModal(keyId) {
+  const keys = await GT8Vault.loadKeys();
+  const key = keys.find(k => k.id === keyId);
+  if (!key) return;
+  extendTarget = keyId;
+  extendAmount = null;
+
+  document.getElementById('extKeyText').textContent = key.key;
+  document.getElementById('extCurrentExpiry').textContent = key.expiresAt
+    ? `Current expiry: ${formatDate(key.expiresAt)}`
+    : 'Currently: Lifetime Key';
+  document.getElementById('extNewExpiry').textContent = 'Select an extension to preview new expiry';
+  document.getElementById('extApplyBtn').disabled = true;
+
+  document.querySelectorAll('.ext-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('extendModal').classList.add('open');
+}
+
+function closeExtendModal() { document.getElementById('extendModal').classList.remove('open'); extendTarget = null; extendAmount = null; }
+
+function selectExtension(amt) {
+  extendAmount = amt;
+  document.querySelectorAll('.ext-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-ext="${amt}"]`)?.classList.add('selected');
+  document.getElementById('extApplyBtn').disabled = false;
+
+  const keys = await GT8Vault.loadKeys();
+  const key = keys.find(k => k.id === extendTarget);
+  if (!key) return;
+
+  if (amt === 'lifetime') {
+    document.getElementById('extNewExpiry').textContent = 'New expiry: Never (Lifetime Key)';
+    return;
+  }
+  const ms = DURATIONS[amt] || 0;
+  const base = key.expiresAt && key.expiresAt > Date.now() ? key.expiresAt : Date.now();
+  const newExp = base + ms;
+  document.getElementById('extNewExpiry').textContent = `New expiry: ${formatDate(newExp)}`;
+}
+
+async function applyExtension() {
+  if (!extendTarget || !extendAmount) return;
+  const keys = await GT8Vault.loadKeys();
+  const key = keys.find(k => k.id === extendTarget);
+  if (!key) return;
+
+  if (extendAmount === 'lifetime') {
+    key.expiresAt = null;
+    key.durationType = 'lifetime';
+  } else {
+    const ms = DURATIONS[extendAmount] || 0;
+    const base = key.expiresAt && key.expiresAt > Date.now() ? key.expiresAt : Date.now();
+    key.expiresAt = base + ms;
+    key.durationType = extendAmount;
+  }
+  if (key.status !== 'active') key.status = 'active';
+  await GT8Vault.saveKeys(keys);
+  closeExtendModal();
+  renderKeysTable(); updateStats();
+  showToast('Key extended successfully', 'ok');
+}
+
+// ══════════════════════════════════════════════
+// SESSIONS
+// ══════════════════════════════════════════════
+async function renderSessions() {
+  const keys = await GT8Vault.loadKeys();
+  const allActivations = [];
+  let uniqueDevices = new Set();
+
+  keys.forEach(k => {
+    (k.activations || []).forEach(a => {
+      allActivations.push({ ...a, key: k.key, label: k.label, keyId: k.id, status: k.status, expiresAt: k.expiresAt });
+      uniqueDevices.add(a.device || 'Unknown');
+    });
+  });
+  allActivations.sort((a,b) => b.time - a.time);
+
+  animateCount('sess-total-act', allActivations.length);
+  animateCount('sess-unique', uniqueDevices.size);
+
+  const container = document.getElementById('sessionsList');
+  if (!allActivations.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-users"></i></div><div class="empty-title">NO SESSIONS YET</div><div class="empty-sub">Session data appears here when keys are activated</div></div>`;
+    return;
+  }
+
+  const now = Date.now();
+  container.innerHTML = allActivations.slice(0, 30).map((a, i) => {
+    const isActive = a.status === 'active' && (!a.expiresAt || a.expiresAt > now);
+    const keyDisplay = a.key ? a.key.replace(/(.{3}).{8}(.{4})/, '$1-••••-••••-$2') : '••••';
+    const remaining = a.expiresAt ? (a.expiresAt > now ? `Expires: ${formatDate(a.expiresAt)}` : 'Expired') : 'Lifetime';
+
+    return `<div class="session-item" style="animation:fadeUp .3s ${i*0.03}s ease both;">
+      <div class="si-status-dot ${isActive ? 'si-active' : 'si-expired'}"></div>
+      <div class="si-content">
+        <div class="si-key">${keyDisplay}${a.label ? ` · ${a.label}` : ''}</div>
+        <div class="si-meta">
+          <span class="si-meta-item"><i class="fas fa-desktop"></i>${a.device || 'Unknown Device'}</span>
+          <span class="si-meta-item"><i class="fas fa-clock"></i>${timeAgo(a.time)}</span>
+        </div>
+        <div class="si-meta"><span class="si-meta-item" style="color:${isActive?'#00cc77':'#5a6070'};"><i class="fas fa-${isActive?'check-circle':'times-circle'}"></i>${isActive?'SESSION VALID':remaining}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════
+function loadSettings() {
+  const s = GT8Vault.loadSettings();
+  if (s.defaultDuration) document.getElementById('settDefDur').value = s.defaultDuration;
+  if (s.autoExpire !== undefined) document.getElementById('settAutoExpire').checked = s.autoExpire;
+  if (s.showUsage !== undefined) document.getElementById('settShowUsage').checked = s.showUsage;
+}
+
+function saveDefaultSettings() {
+  const s = {
+    defaultDuration: document.getElementById('settDefDur').value,
+    autoExpire: document.getElementById('settAutoExpire').checked,
+    showUsage: document.getElementById('settShowUsage').checked,
+  };
+  GT8Vault.saveSettings(s);
+  showToast('Settings saved', 'ok');
+}
+
+async function changeAdminPassword() {
+  const curPw = document.getElementById('settCurPw').value;
+  const newPw = document.getElementById('settNewPw').value;
+  const confPw = document.getElementById('settConfPw').value;
+  const msgEl = document.getElementById('pwChangeMsg');
+
+  const showMsg = (msg, ok) => {
+    msgEl.style.color = ok ? '#00ff9f' : '#ff2255';
+    msgEl.textContent = msg;
+    setTimeout(() => msgEl.textContent = '', 4000);
+  };
+
+  if (!curPw || !newPw || !confPw) { showMsg('Please fill all fields', false); return; }
+  if (newPw.length < 8) { showMsg('New password must be at least 8 characters', false); return; }
+  if (newPw !== confPw) { showMsg('Passwords do not match', false); return; }
+  if (!/(?=.*[A-Za-z])(?=.*[0-9])/.test(newPw)) { showMsg('Must contain letters and numbers', false); return; }
+
+  const admin = GT8Vault.loadAdmin();
+  const storedHash = admin?.hash;
+  let validCurrent;
+
+  if (!admin) {
+    validCurrent = curPw === DEFAULT_PW;
+  } else {
+    validCurrent = await verifyPw(curPw, storedHash);
+  }
+
+  if (!validCurrent) { showMsg('Current password is incorrect', false); return; }
+
+  const newHash = await hashPw(newPw);
+  GT8Vault.saveAdmin({ username: admin?.username || DEFAULT_USER, hash: newHash });
+
+  document.getElementById('settCurPw').value = '';
+  document.getElementById('settNewPw').value = '';
+  document.getElementById('settConfPw').value = '';
+  showMsg('Password changed successfully!', true);
+  showToast('Admin password updated', 'ok');
+}
+
+async function clearExpiredKeys() {
+  showConfirm('<i class="fas fa-trash"></i>', 'CLEAR EXPIRED KEYS', 'Remove all expired keys from the database? Active keys are not affected.', () => {
+    const now = Date.now();
+    const keys = GT8Vault.loadKeys().filter(k => !k.expiresAt || k.expiresAt > now);
+    await GT8Vault.saveKeys(keys);
+    refreshAll();
+    showToast('Expired keys cleared', 'ok');
+  });
+}
+
+function confirmResetSessions() {
+  showConfirm('<i class="fas fa-power-off"></i>', 'RESET ALL SESSIONS', 'This will invalidate all active user sessions. Users will need to re-validate their keys to continue.', () => {
+    sessionStorage.removeItem('gt8_session_v1');
+    showToast('Sessions reset', 'info');
+  });
+}
+
+async function confirmFactoryReset() {
+  showConfirm('<i class="fas fa-bomb"></i>', 'FACTORY RESET', 'This will PERMANENTLY DELETE all keys and reset the entire system. This cannot be undone!', () => {
+    GT8Vault.saveKeys([]);
+    GT8Vault.saveSettings({});
+    sessionStorage.removeItem('gt8_session_v1');
+    refreshAll();
+    showToast('Factory reset complete', 'err');
+  });
+}
+
+// ══════════════════════════════════════════════
+// CONFIRM DIALOG
+// ══════════════════════════════════════════════
+function showConfirm(icon, title, msg, cb) {
+  document.getElementById('confirmIcon').innerHTML = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').innerHTML = msg;
+  confirmCallback = cb;
+  document.getElementById('confirmDialog').classList.add('open');
+}
+function confirmYes() { closeConfirm(); if (confirmCallback) { confirmCallback(); confirmCallback = null; } }
+function closeConfirm() { document.getElementById('confirmDialog').classList.remove('open'); }
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, type = 'ok') {
+  const toast = document.getElementById('adminToast');
+  const txt = document.getElementById('adminToastTxt');
+  const icon = toast.querySelector('.at-icon');
+  const iconMap = { ok:'fas fa-check-circle', err:'fas fa-times-circle', info:'fas fa-info-circle' };
+  icon.className = 'at-icon ' + (iconMap[type] || 'fas fa-check-circle');
+  txt.textContent = msg;
+  toast.className = `show toast-${type}`;
+  clearTimeout(_adminToastT);
+  _adminToastT = setTimeout(() => toast.className = '', 3000);
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  btn.querySelector('i').className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+
+function formatDate(ts) {
+  if (!ts) return 'Never';
+  const d = new Date(ts);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const hours = d.getHours();
+  const mins = ('0' + d.getMinutes()).slice(-2);
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const h12 = ((hours % 12) || 12) + ':' + mins + ' ' + ampm;
+  return `${h12} · ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function timeAgo(ts) {
+  if (!ts) return '--';
+  const diff = Date.now() - ts;
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return 'just now';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  const d = Math.floor(h / 24);
+  return d + 'd ago';
+}
+
+// Close modals on overlay click
+document.getElementById('createModal').addEventListener('click', e => { if (e.target === document.getElementById('createModal')) closeCreateModal(); });
+document.getElementById('extendModal').addEventListener('click', e => { if (e.target === document.getElementById('extendModal')) closeExtendModal(); });
+document.getElementById('confirmDialog').addEventListener('click', e => { if (e.target === document.getElementById('confirmDialog')) closeConfirm(); });
+
+// Auto-refresh stats every 30 seconds
+setInterval(() => { if (isAdminLoggedIn) { updateStats(); } }, 30000);
+</script>
+</body>
+</html>

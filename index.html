@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000305">
+<title>GT8 Oracle Pro — Access Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overscroll-behavior:none;}
+body{background:#000305;font-family:'Exo 2',sans-serif;color:#c8cfe0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-grid{position:absolute;inset:0;background:linear-gradient(rgba(200,207,224,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(200,207,224,.025) 1px,transparent 1px);background-size:44px 44px;animation:gridMove 28s linear infinite;}
+@keyframes gridMove{from{background-position:0 0}to{background-position:44px 44px}}
+.bg-orbs{position:absolute;inset:0;}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat ease-in-out infinite;}
+.orb1{width:50vw;height:50vw;top:-15%;left:-15%;background:radial-gradient(circle,rgba(212,160,23,.06),transparent 70%);animation-duration:18s;}
+.orb2{width:45vw;height:45vw;bottom:-10%;right:-10%;background:radial-gradient(circle,rgba(24,120,224,.05),transparent 70%);animation-duration:22s;animation-delay:-8s;}
+.orb3{width:35vw;height:35vw;top:35%;left:55%;background:radial-gradient(circle,rgba(0,200,120,.04),transparent 70%);animation-duration:16s;animation-delay:-4s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(3%,3%) scale(1.05)}66%{transform:translate(-2%,2%) scale(.97)}}
+.bg-scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(200,207,224,.01) 50%,transparent 100%);background-size:100% 4px;animation:scanLine 6s linear infinite;}
+@keyframes scanLine{from{background-position:0 0}to{background-position:0 100vh}}
+#loginWrap{position:relative;z-index:10;width:100%;max-width:420px;padding:16px;animation:wrapIn .8s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes wrapIn{from{opacity:0;transform:translateY(32px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-card{background:linear-gradient(145deg,rgba(12,16,28,.97),rgba(6,8,18,.98));border:1px solid rgba(212,160,23,.18);border-radius:24px;padding:36px 28px 28px;position:relative;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(212,160,23,.12);}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,160,23,.7),rgba(0,255,159,.5),rgba(212,160,23,.7),transparent);}
+.emblem{position:relative;width:88px;height:88px;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;}
+.e-ring{position:absolute;border-radius:50%;border:1.5px solid transparent;}
+.e-ring-a{inset:0;background:linear-gradient(#000305,#000305) padding-box,linear-gradient(135deg,#ffee00,#554400,#ccbb00,#ffee00) border-box;animation:spin 3s linear infinite;}
+.e-ring-b{inset:9px;background:linear-gradient(#000305,#000305) padding-box,linear-gradient(225deg,#00eeff,#00ff9f,#00aabb) border-box;animation:spin 2s linear infinite reverse;}
+.e-ring-c{inset:18px;border:1px solid rgba(200,207,224,.1);background:linear-gradient(135deg,rgba(212,160,23,.08),rgba(200,207,224,.03));}
+@keyframes spin{to{transform:rotate(360deg)}}
+.e-core{position:absolute;inset:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;background:linear-gradient(135deg,#554400,#ffee00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 6px rgba(212,160,23,.5));}
+.brand-title{font-family:'Orbitron',sans-serif;font-size:1.7rem;font-weight:900;letter-spacing:6px;text-align:center;background:linear-gradient(135deg,#554400,#998800,#ffee00,#ccbb00,#554400);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300%;animation:metalShift 4s ease-in-out infinite;margin-bottom:4px;}
+@keyframes metalShift{0%,100%{background-position:0%}50%{background-position:100%}}
+.brand-sub{font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#5a6070;letter-spacing:5px;text-align:center;margin-bottom:6px;}
+/* Cloud mode badge */
+.cloud-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:18px;}
+.cb-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-family:'Share Tech Mono',monospace;font-size:.36rem;letter-spacing:1px;}
+.cb-cloud{background:rgba(0,200,120,.07);border:1px solid rgba(0,200,120,.2);color:#00cc77;}
+.cb-local{background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.2);color:#ffcc00;}
+.cb-dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(212,160,23,.25),rgba(0,255,159,.2),rgba(212,160,23,.25),transparent);margin-bottom:20px;}
+.form-lbl{font-family:'Share Tech Mono',monospace;font-size:.42rem;color:#9aa3b8;letter-spacing:3px;margin-bottom:8px;display:block;}
+.input-wrap{position:relative;margin-bottom:16px;}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#5a6070;font-size:.75rem;pointer-events:none;transition:color .3s;}
+.key-input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(200,207,224,.1);border-radius:12px;padding:14px 44px 14px 42px;font-family:'Share Tech Mono',monospace;font-size:.92rem;letter-spacing:2px;color:#e8edf8;outline:none;transition:all .3s;}
+.key-input::placeholder{color:#3a4050;letter-spacing:1px;}
+.key-input:focus{border-color:rgba(212,160,23,.45);background:rgba(212,160,23,.03);box-shadow:0 0 24px rgba(212,160,23,.08);}
+.key-input.err{border-color:rgba(255,34,85,.4);background:rgba(255,34,85,.03);animation:shake .4s ease;}
+.key-input.ok{border-color:rgba(0,255,159,.4);background:rgba(0,255,159,.03);}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.btn-inline{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#5a6070;font-size:.75rem;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:all .2s;}
+.btn-inline:hover{color:#9aa3b8;background:rgba(255,255,255,.06);}
+.validate-btn{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,#554400,#998800,#ccbb00,#998800,#554400);background-size:200%;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:4px;color:#000305;transition:all .35s;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 4px 24px rgba(212,160,23,.25),inset 0 1px 0 rgba(255,232,122,.35);}
+.validate-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 60%);pointer-events:none;}
+.validate-btn:hover:not(:disabled){background-position:100%;box-shadow:0 6px 32px rgba(212,160,23,.4);}
+.validate-btn:disabled{opacity:.5;cursor:not-allowed;}
+.validate-btn.loading .btn-txt{opacity:0;}
+.validate-btn.loading::after{content:'';position:absolute;width:20px;height:20px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;top:50%;left:50%;transform:translate(-50%,-50%);}
+.validate-btn.success{background:linear-gradient(135deg,#004422,#00cc77,#00ff9f,#00cc77,#004422);color:#000;}
+.validate-btn.error{background:linear-gradient(135deg,#220000,#cc0033,#ff2255,#cc0033,#220000);color:#fff;}
+.status-msg{min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Share Tech Mono',monospace;font-size:.44rem;letter-spacing:2px;border-radius:10px;padding:10px 14px;opacity:0;transition:all .35s;margin-bottom:16px;text-align:center;}
+.status-msg.show{opacity:1;}
+.status-msg.msg-err{background:rgba(255,34,85,.07);border:1px solid rgba(255,34,85,.22);color:#ff2255;}
+.status-msg.msg-ok{background:rgba(0,255,159,.07);border:1px solid rgba(0,255,159,.22);color:#00ff9f;}
+.status-msg.msg-warn{background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.22);color:#ffcc00;}
+.login-footer{display:flex;align-items:center;justify-content:center;gap:16px;}
+.foot-link{font-family:'Share Tech Mono',monospace;font-size:.38rem;color:#3a4050;letter-spacing:2px;display:flex;align-items:center;gap:5px;transition:color .2s;cursor:pointer;background:none;border:none;}
+.foot-link:hover{color:#9aa3b8;}
+.foot-link.admin-link:hover{color:#cc44ff;}
+.foot-sep{color:#1a2030;font-size:.5rem;}
+.version-badge{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:.36rem;color:#1a2030;letter-spacing:3px;z-index:5;}
+</style>
+</head>
+<body>
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-orbs"><div class="bg-orb orb1"></div><div class="bg-orb orb2"></div><div class="bg-orb orb3"></div></div>
+  <div class="bg-scan"></div>
+</div>
+
+<div id="loginWrap">
+  <div class="login-card">
+    <div class="emblem">
+      <div class="e-ring e-ring-a"></div><div class="e-ring e-ring-b"></div><div class="e-ring e-ring-c"></div>
+      <div class="e-core">GT8</div>
+    </div>
+    <div class="brand-title">GT8 ORACLE</div>
+    <div class="brand-sub">v16 · Secure Access Portal · By SAM</div>
+    <div class="cloud-badge">
+      <div class="cb-pill" id="cloudBadge"><div class="cb-dot"></div><span id="cloudBadgeTxt">CHECKING...</span></div>
+    </div>
+    <div class="divider"></div>
+    <label class="form-lbl"><i class="fas fa-shield-alt" style="color:#998800;margin-right:6px;"></i>Enter Access Key</label>
+    <div class="input-wrap">
+      <i class="fas fa-key input-icon"></i>
+      <input type="text" id="keyInput" class="key-input" placeholder="GT8-XXXX-XXXX-XXXX" maxlength="19" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')validateKey()" oninput="formatKeyInput(this)">
+      <button class="btn-inline" onclick="pasteKey()" title="Paste"><i class="fas fa-paste"></i></button>
+    </div>
+    <div class="status-msg" id="statusMsg"><span id="statusTxt"></span></div>
+    <button class="validate-btn" id="validateBtn" onclick="validateKey()">
+      <span class="btn-txt"><i class="fas fa-unlock-alt" style="margin-right:8px;"></i>VALIDATE ACCESS</span>
+    </button>
+    <div class="login-footer">
+      <button class="foot-link admin-link" onclick="window.location.href='admin.html'"><i class="fas fa-user-shield"></i>&nbsp;Admin Portal</button>
+      <span class="foot-sep">·</span>
+      <button class="foot-link" onclick="showHelp()"><i class="fas fa-question-circle"></i>&nbsp;Help</button>
+    </div>
+  </div>
+</div>
+<div class="version-badge">GT8 ORACLE PRO v16 · SECURE CLOUD EDITION · BY SAM</div>
+
+<script>
+'use strict';
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║              GT8 ORACLE — CLOUD CONFIG                       ║
+// ║  PASTE YOUR jsonbin.io DETAILS BELOW (see admin for guide)  ║
+// ╚══════════════════════════════════════════════════════════════╝
+const GT8_CONFIG = {
+  API_KEY: '$2a$10$mUh0QQ7Qop8hTH1Sd3UGZeZoW.5EjBzQ5FtgEuyYRzRNDbdEk3BhO',   // ← Paste your JSONBin.io Master Key here
+  BIN_ID:  '6a2681aeda38895dfe988e0a',   // ← Paste your JSONBin.io Bin ID here
+};
+// ════════════════════════════════════════════════════════════════
+
+const CLOUD_MODE = !!(GT8_CONFIG.API_KEY && GT8_CONFIG.BIN_ID);
+
+// Session helpers (always local - per browser session)
+function loadSession()  { try{const r=sessionStorage.getItem('gt8_s1');return r?JSON.parse(atob(r)):null;}catch(e){return null;} }
+function saveSession(s) { try{sessionStorage.setItem('gt8_s1',btoa(JSON.stringify(s)));}catch(e){} }
+function clearSession() { try{sessionStorage.removeItem('gt8_s1');}catch(e){} }
+function genToken()     { const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+
+// Cloud / Local key storage
+async function loadKeys() {
+  if (CLOUD_MODE) {
+    try {
+      const r = await fetch(`https://api.jsonbin.io/v3/b/${GT8_CONFIG.BIN_ID}/latest`, {
+        headers: { 'X-Master-Key': GT8_CONFIG.API_KEY, 'X-Bin-Meta': 'false' }
+      });
+      if (!r.ok) return localLoadKeys();
+      const d = await r.json();
+      return Array.isArray(d.keys) ? d.keys : [];
+    } catch(e) { return localLoadKeys(); }
+  }
+  return localLoadKeys();
+}
+function localLoadKeys() { try{const r=localStorage.getItem('gt8_vault_v1');return r?JSON.parse(atob(r)):[];}catch(e){return[];} }
+async function saveKeys(keys) {
+  if (CLOUD_MODE) {
+    try {
+      await fetch(`https://api.jsonbin.io/v3/b/${GT8_CONFIG.BIN_ID}`, {
+        method:'PUT',
+        headers:{'Content-Type':'application/json','X-Master-Key':GT8_CONFIG.API_KEY},
+        body: JSON.stringify({ keys, _ver:'GT8v16', _updated: Date.now() })
+      });
+      return;
+    } catch(e) {}
+  }
+  try{localStorage.setItem('gt8_vault_v1',btoa(JSON.stringify(keys)));}catch(e){}
+}
+
+// Check existing session
+window.onload = async function() {
+  // Show cloud/local mode badge
+  const badge = document.getElementById('cloudBadge');
+  const badgeTxt = document.getElementById('cloudBadgeTxt');
+  if (CLOUD_MODE) {
+    badge.className = 'cb-pill cb-cloud';
+    badgeTxt.textContent = 'CLOUD MODE · GLOBAL ACCESS';
+  } else {
+    badge.className = 'cb-pill cb-local';
+    badgeTxt.textContent = 'LOCAL MODE · SAME BROWSER ONLY';
+  }
+  // Check existing valid session
+  const s = loadSession();
+  if (s && s.token && s.keyId && (!s.expiresAt || Date.now() < s.expiresAt)) {
+    showStatus('ACTIVE SESSION FOUND · RESUMING...', 'ok');
+    setTimeout(() => window.location.href = 'user.html', 800);
+    return;
+  }
+  clearSession();
+  document.getElementById('keyInput').focus();
+};
+
+function formatKeyInput(inp) {
+  let v = inp.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  const raw = v.replace(/-/g, '');
+  if (raw.startsWith('GT8') && raw.length > 3) {
+    const rest = raw.slice(3);
+    let f = 'GT8';
+    for (let i = 0; i < rest.length && i < 12; i++) { if(i===0||i===4||i===8) f+='-'; f+=rest[i]; }
+    v = f;
+  }
+  if (v.length > 19) v = v.slice(0, 19);
+  inp.value = v;
+  inp.classList.remove('err','ok');
+  clearStatus();
+}
+
+async function pasteKey() {
+  try { const t = await navigator.clipboard.readText(); document.getElementById('keyInput').value=''; formatKeyInput(Object.assign(document.getElementById('keyInput'),{value:t.toUpperCase().trim()})); }
+  catch(e) { showStatus('PASTE FAILED · TYPE KEY MANUALLY', 'warn'); }
+}
+
+async function validateKey() {
+  const inp = document.getElementById('keyInput');
+  const btn = document.getElementById('validateBtn');
+  const key = inp.value.trim().toUpperCase();
+
+  if (!/^GT8-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)) {
+    inp.classList.add('err');
+    showStatus('INVALID FORMAT · EXPECTED: GT8-XXXX-XXXX-XXXX', 'err');
+    return;
+  }
+
+  btn.classList.add('loading'); btn.disabled = true;
+  showStatus(CLOUD_MODE ? 'CONNECTING TO CLOUD...' : 'VALIDATING KEY...', 'warn');
+
+  let keys = [];
+  try { keys = await loadKeys(); } catch(e) {}
+
+  const found = keys.find(k => k.key === key);
+
+  if (!found) {
+    setBtn('error', '<i class="fas fa-times-circle" style="margin-right:8px;"></i>ACCESS DENIED');
+    inp.classList.add('err');
+    showStatus('KEY NOT FOUND · CONTACT ADMINISTRATOR', 'err');
+    setTimeout(resetBtn, 2500);
+    return;
+  }
+  if (found.status === 'disabled') {
+    setBtn('error', '<i class="fas fa-ban" style="margin-right:8px;"></i>KEY DISABLED');
+    inp.classList.add('err');
+    showStatus('THIS KEY HAS BEEN DISABLED · CONTACT ADMIN', 'err');
+    setTimeout(resetBtn, 2500);
+    return;
+  }
+  const now = Date.now();
+  if (found.expiresAt && now > found.expiresAt) {
+    found.status = 'expired';
+    await saveKeys(keys);
+    setBtn('error', '<i class="fas fa-clock" style="margin-right:8px;"></i>KEY EXPIRED');
+    inp.classList.add('err');
+    showStatus('THIS KEY HAS EXPIRED · CONTACT ADMIN', 'err');
+    setTimeout(resetBtn, 2500);
+    return;
+  }
+
+  // Valid → create session
+  const session = { keyId:found.id, key:found.key, token:genToken(), startedAt:now, expiresAt:found.expiresAt||null, label:found.label||'' };
+  saveSession(session);
+
+  // Record activation in cloud
+  found.lastUsedAt = now;
+  found.usageCount = (found.usageCount||0) + 1;
+  found.activations = found.activations || [];
+  found.activations.unshift({ time:now, device:getBrowser(), ip:'Client' });
+  if (found.activations.length > 10) found.activations.pop();
+  saveKeys(keys); // async, don't await (let it run in background)
+
+  inp.classList.add('ok');
+  setBtn('success', '<i class="fas fa-check-circle" style="margin-right:8px;"></i>ACCESS GRANTED');
+  showStatus('KEY VALIDATED · LOADING ORACLE ENGINE...', 'ok');
+  setTimeout(() => window.location.href = 'user.html', 1200);
+}
+
+function setBtn(type, html) {
+  const btn = document.getElementById('validateBtn');
+  btn.classList.remove('loading','error','success');
+  if(type) btn.classList.add(type);
+  btn.querySelector('.btn-txt').innerHTML = html;
+}
+function resetBtn() {
+  setBtn('', '<i class="fas fa-unlock-alt" style="margin-right:8px;"></i>VALIDATE ACCESS');
+  document.getElementById('validateBtn').disabled = false;
+  document.getElementById('keyInput').classList.remove('err','ok');
+}
+function showStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.className = 'status-msg show msg-' + type;
+  document.getElementById('statusTxt').textContent = msg;
+}
+function clearStatus() { document.getElementById('statusMsg').className = 'status-msg'; }
+function showHelp() { showStatus('FORMAT: GT8-XXXX-XXXX-XXXX · Contact your administrator for a key', 'warn'); }
+function getBrowser() { const u=navigator.userAgent; if(/Chrome/.test(u))return'Chrome'; if(/Firefox/.test(u))return'Firefox'; if(/Safari/.test(u))return'Safari'; if(/Edge/.test(u))return'Edge'; return'Browser'; }
+</script>
+</body>
+</html>
